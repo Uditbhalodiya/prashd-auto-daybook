@@ -67,7 +67,6 @@ process.on('SIGINT', async () => {
 // Import routes
 const { router: authRouter, authenticateToken } = require('./routes/auth');
 const transactionRoutes = require('./routes/transactions');
-const reportRoutes = require('./routes/reports'); // Import report routes
 
 // Public routes (no authentication required)
 app.use('/api/auth', authRouter);
@@ -77,7 +76,6 @@ app.use(express.static('public'));
 
 // Authentication middleware for protected routes
 app.use('/api/transactions', authenticateToken, transactionRoutes);
-app.use('/api/reports', authenticateToken, reportRoutes); // Use report routes
 
 // Serve login page
 app.get('/login', (req, res) => {
@@ -99,15 +97,6 @@ app.get('/', (req, res) => {
     res.redirect('/login');
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Prashd Auto Daybook server running on port ${PORT}`);
-    console.log(`Login page: http://localhost:${PORT}/login`);
-    console.log(`Register page: http://localhost:${PORT}/register`);
-    console.log(`Dashboard: http://localhost:${PORT}/dashboard`);
-}); 
-
-
 // ... existing code ...
 
 // Serve forgot password page
@@ -115,4 +104,7 @@ app.get('/forgot-password', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'forgot-password.html'));
 });
 
+
+// Export the app for Vercel
+module.exports = app;
 // ... rest of the code ...
