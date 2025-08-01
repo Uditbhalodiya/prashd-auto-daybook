@@ -1,0 +1,53 @@
+{
+  "name": "prashd-auto-daybook",
+  "version": "1.0.0",
+  "description": "A Khatabook/Zoho Daybook-like application for managing financial transactions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy:gcp": "chmod +x deploy-gcp.sh && ./deploy-gcp.sh",
+    "deploy:appengine": "chmod +x deploy-app-engine.sh && ./deploy-app-engine.sh",
+    "build": "echo \"Building application...\" && npm install --production",
+    "build:docker": "docker build -t prashd-auto-daybook .",
+    "docker:run": "docker run -p 8080:8080 prashd-auto-daybook",
+    "test:mongodb": "node setup-mongodb-atlas.js"
+  },
+  "keywords": [
+    "daybook",
+    "khatabook",
+    "finance",
+    "transactions",
+    "ledger"
+  ],
+  "author": "Udit Bhalodiya",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Uditbhalodiya/prashd-auto-daybook.git"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "docx-pdf": "^0.0.1",
+    "docxtemplater": "^3.65.2",
+    "dotenv": "^16.3.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "fs": "^0.0.1-security",
+    "html2canvas": "^1.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "moment": "^2.30.1",
+    "mongoose": "^7.5.0",
+    "nodemailer": "^7.0.5",
+    "pdfkit": "^0.17.1",
+    "pdfmake": "^0.2.20",
+    "pizzip": "^3.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

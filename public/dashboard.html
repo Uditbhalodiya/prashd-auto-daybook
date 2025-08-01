@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Prashd Auto Daybook</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <h1>Prashd Auto Daybook</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-info">
+                                <strong id="userFullName">User Name</strong>
+                                <small id="userEmail">user@example.com</small>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="openProfileModal()">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="#" onclick="openChangePasswordModal()">
+                                <i class="fas fa-key"></i> Change Password
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="handleLogout()" class="logout-link">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    <button class="btn btn-logout" onclick="handleLogout()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                    <button class="btn btn-primary" onclick="openAddTransactionModal()">
+                        <i class="fas fa-plus"></i> Add Transaction
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Stats -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon credit">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalCredit">₹0</h3>
+                        <p>Total Credit</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon debit">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalDebit">₹0</h3>
+                        <p>Total Debit</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon balance">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="netAmount">₹0</h3>
+                        <p>Net Balance</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon transactions">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalTransactions">0</h3>
+                        <p>Total Transactions</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('transactions')">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </button>
+                <button class="tab-btn" onclick="showTab('reports')">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </button>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions-tab" class="tab-content active">
+                <div class="tab-header">
+                    <h2>Recent Transactions</h2>
+                    <div class="filters">
+                        <input type="text" id="transactionSearch" placeholder="Search transactions..." class="search-input">
+                        <select id="transactionType" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="credit">Credit</option>
+                            <option value="debit">Debit</option>
+                        </select>
+                        <input type="date" id="startDate" class="date-input">
+                        <input type="date" id="endDate" class="date-input">
+                        <button class="btn btn-primary" onclick="filterTransactions()">Filter</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Description</th>
+                                <th>Payment Method</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Transactions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="transactionsPagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Reports & Analytics</h2>
+                    <div class="report-controls">
+                        <div class="date-filters">
+                            <div class="filter-group">
+                                <label for="reportStartDate">Start Date:</label>
+                                <input type="date" id="reportStartDate" class="date-input">
+                            </div>
+                            <div class="filter-group">
+                                <label for="reportEndDate">End Date:</label>
+                                <input type="date" id="reportEndDate" class="date-input">
+                            </div>
+                            <button class="btn btn-primary" onclick="generateDateRangeReport()">
+                                <i class="fas fa-search"></i> Generate Report
+                            </button>
+                        </div>
+                        <div class="quick-filters">
+                            <button class="btn btn-secondary" onclick="generateTodayReport()">
+                                <i class="fas fa-calendar-day"></i> Today
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateWeekReport()">
+                                <i class="fas fa-calendar-week"></i> This Week
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateMonthReport()">
+                                <i class="fas fa-calendar-alt"></i> This Month
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateLastMonthReport()">
+                                <i class="fas fa-calendar-minus"></i> Last Month
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateYearReport()">
+                                <i class="fas fa-calendar"></i> This Year
+                            </button>
+                        </div>
+                        <div class="pdf-actions">
+                            <button class="btn btn-info" onclick="downloadPDFReport()" id="downloadPdfBtn" disabled>
+                                <i class="fas fa-file-pdf"></i> Download PDF
+                            </button>
+                            <button class="btn btn-success" onclick="exportToExcel()" id="exportExcelBtn" disabled>
+                                <i class="fas fa-file-excel"></i> Export Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Report Summary -->
+                <div class="report-summary" id="reportSummary" style="display: none;">
+                    <div class="summary-stats">
+                        <div class="summary-card">
+                            <h4>Total Credit</h4>
+                            <span id="reportTotalCredit">₹0</span>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Total Debit</h4>
+                            <span id="reportTotalDebit">₹0</span>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Net Balance</h4>
+                            <span id="reportNetBalance">₹0</span>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Transactions</h4>
+                            <span id="reportTransactionCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Report Filters -->
+                <div class="report-filters" id="reportFilters" style="display: none;">
+                    <div class="filter-section">
+                        <h4>Filter Transactions</h4>
+                        <div class="filter-controls">
+                            <input type="text" id="reportSearch" placeholder="Search by customer name..." class="search-input">
+                            <select id="reportType" class="filter-select">
+                                <option value="">All Types</option>
+                                <option value="credit">Credit Only</option>
+                                <option value="debit">Debit Only</option>
+                            </select>
+                            <select id="reportPaymentMethod" class="filter-select">
+                                <option value="">All Payment Methods</option>
+                                <option value="cash">Cash</option>
+                                <option value="bank">Bank Transfer</option>
+                                <option value="upi">UPI</option>
+                                <option value="card">Card</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="filterReportTransactions()">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <button class="btn btn-outline" onclick="clearReportFilters()">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reports-grid">
+                    <h3>Transactions Report</h3>
+                    <div id="detailedReportTransactions">
+                        <!-- The detailed report table will be dynamically inserted here by dashboard.js -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="addTransactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Transaction</h2>
+                <span class="close" onclick="closeModal('addTransactionModal')">&times;</span>
+            </div>
+            <form id="addTransactionForm" class="modal-form">
+                <div class="form-group">
+                    <label for="customerName">Customer Name *</label>
+                    <input type="text" id="customerName" name="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Customer Phone</label>
+                    <input type="tel" id="customerPhone" name="customerPhone">
+                </div>
+                <div class="form-group">
+                    <label for="transactionType">Transaction Type *</label>
+                    <select id="transactionType" name="type" required>
+                        <option value="credit">Credit (You'll Get)</option>
+                        <option value="debit">Debit (You'll Give)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount *</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" name="paymentMethod">
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="upi">UPI</option>
+                        <option value="card">Card</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transactionDate">Date</label>
+                    <input type="datetime-local" id="transactionDate" name="date">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addTransactionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div id="editTransactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Transaction</h2>
+                <span class="close" onclick="closeModal('editTransactionModal')">&times;</span>
+            </div>
+            <form id="editTransactionForm" class="modal-form">
+                <input type="hidden" id="editTransactionId">
+                <div class="form-group">
+                    <label for="editCustomerName">Customer Name *</label>
+                    <input type="text" id="editCustomerName" name="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCustomerPhone">Customer Phone</label>
+                    <input type="tel" id="editCustomerPhone" name="customerPhone">
+                </div>
+                <div class="form-group">
+                    <label for="editTransactionType">Transaction Type *</label>
+                    <select id="editTransactionType" name="type" required>
+                        <option value="credit">Credit (You'll Get)</option>
+                        <option value="debit">Debit (You'll Give)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAmount">Amount *</label>
+                    <input type="number" id="editAmount" name="amount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea id="editDescription" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editPaymentMethod">Payment Method</label>
+                    <select id="editPaymentMethod" name="paymentMethod">
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="upi">UPI</option>
+                        <option value="card">Card</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editTransactionDate">Date</label>
+                    <input type="datetime-local" id="editTransactionDate" name="date">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editTransactionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>User Profile</h2>
+                <span class="close" onclick="closeModal('profileModal')">&times;</span>
+            </div>
+            <form id="profileForm" class="modal-form">
+                <div class="form-group">
+                    <label for="profileFullName">Full Name *</label>
+                    <input type="text" id="profileFullName" name="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="profileBusinessName">Business Name</label>
+                    <input type="text" id="profileBusinessName" name="businessName">
+                </div>
+                <div class="form-group">
+                    <label for="profilePhone">Phone Number</label>
+                    <input type="tel" id="profilePhone" name="phone">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('profileModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Change Password</h2>
+                <span class="close" onclick="closeModal('changePasswordModal')">&times;</span>
+            </div>
+            <form id="changePasswordForm" class="modal-form">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password *</label>
+                    <input type="password" id="currentPassword" name="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password *</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password *</label>
+                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('changePasswordModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="dashboard.js"></script>
+    <!-- <script src="debug.js"></script> -->
+    
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>&copy; 2023 Prashd Auto Daybook. Developed by Udit Bhalodiya</p>
+        </div>
+    </footer>
+</body>
+</html>

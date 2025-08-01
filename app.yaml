@@ -1,0 +1,10 @@
+
+runtime: python39
+
+handlers:
+- url: /(.*\.(css|js|png|jpg|jpeg|gif|ico|html|woff2|woff|ttf|eot|svg))
+  static_files: public/\1
+  upload: public/.*\.(css|js|png|jpg|jpeg|gif|ico|html|woff2|woff|ttf|eot|svg)$
+
+- url: /.*
+  script: auto.app
